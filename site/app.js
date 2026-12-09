@@ -124,7 +124,7 @@ function vPlanning(){
   return html;
 }
 function vBoss(){
-  const isPast=b=>b.date&&b.date<TODAY; const sorted=[...BOSSES].filter(b=>!b.date||diff(b.date,TODAY)<=30).sort((a,b)=>(isPast(a)-isPast(b))||(isPast(a)?(b.date).localeCompare(a.date):(a.date||a.ready).localeCompare(b.date||b.ready)));
+  const isPast=b=>b.date&&b.date<TODAY; const rank=b=>isPast(b)?2:(b.date&&!b.hidden?0:1); /* 1. dates confirmées, 2. dates à confirmer, 3. passées */ const sorted=[...BOSSES].filter(b=>!b.date||diff(b.date,TODAY)<=30).sort((a,b)=>(rank(a)-rank(b))||(rank(a)===2?b.date.localeCompare(a.date):rank(a)===0?a.date.localeCompare(b.date):(a.ready||"").localeCompare(b.ready||"")));
   const card=b=>{const n=b.date?diff(TODAY,b.date):null; const ready=diff(TODAY,b.ready);
     const pr=bossPrep(b); let st= b.date&&n<0?`<span class="pill">Passé</span>`: ready<=0?(pr.total&&pr.done<pr.total?`<span class="pill warn">Révisions à rattraper : ${pr.done}/${pr.total}</span>`:`<span class="pill good">Prête ✓${pr.total?" "+pr.done+"/"+pr.total+" révisions":""}</span>`): `<span class="pill warn">Objectif « prête » dans ${ready} j${pr.total?" · "+pr.done+"/"+pr.total+" révisions faites":""}</span>`;
     return `<div class="card bcard ${isPast(b)?"passe":""}" style="${sc(b.subj)}"><div class="row" style="justify-content:space-between">${chip(b.subj)}${b.hidden||!b.date?`<span class="pill">date à confirmer</span>`:""}</div><h3>${esc(b.title)}</h3>

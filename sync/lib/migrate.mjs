@@ -6,14 +6,29 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { seal, sealJSON, unsealJSON } from "./crypto.mjs";
 
-function deepHide(base) {
-  const hit = (x) => /oliver twist/i.test(JSON.stringify(x));
-  const walk = (o) => {
-    if (Array.isArray(o)) return o.filter((x) => !(typeof x === "string" ? /oliver twist/i.test(x) : false)).map(walk);
-    if (o && typeof o === "object") { for (const k of Object.keys(o)) o[k] = walk(o[k]); return o; }
-    return o;
-  };
-  return walk(base);
+const OL = /oliver/i;
+// Retire tout ce qui parle encore d'Oliver Twist, en gardant le reste du texte.
+function scrubString(t) {
+  if (!OL.test(t)) return t;
+  let r = t
+    .replace(/<(li|tr)\b[^>]*>(?:(?!<\/\1>)[\s\S])*?oliver(?:(?!<\/\1>)[\s\S])*?<\/\1>/gi, "")
+    .replace(/<h([1-6])\b[^>]*>[^<]*oliver[^<]*<\/h\1>[\s\S]*?(?=<h[1-6]\b|$)/gi, "")
+    .replace(/\s*[·•|]\s*[^·•|<>"]*oliver[^·•|<>"]*/gi, "")
+    .replace(/[^.!?<>\n]*oliver[^.!?<>\n]*[.!?]?/gi, "")
+    .replace(/<p>\s*<\/p>/g, "");
+  return r.replace(/ {2,}/g, " ").trim();
+}
+function deepHide(o) {
+  if (typeof o === "string") return scrubString(o);
+  if (Array.isArray(o)) return o.filter((x) => !((typeof x === "string" || (Array.isArray(x) && x.every((y) => typeof y === "string"))) && OL.test(JSON.stringify(x)))).map(deepHide);
+  if (o && typeof o === "object") { for (const k of Object.keys(o)) o[k] = deepHide(o[k]); return o; }
+  return o;
+}
+function where(o, p = "", out = []) {
+  if (typeof o === "string") { if (OL.test(o)) out.push(p); return out; }
+  if (Array.isArray(o)) { o.forEach((x, i) => where(x, `${p}[${i}]`, out)); return out; }
+  if (o && typeof o === "object") for (const k of Object.keys(o)) where(o[k], p ? `${p}.${k}` : k, out);
+  return out;
 }
 
 export async function run({ keys, ROOT, SITE_SRC, log }) {
@@ -80,9 +95,10 @@ setM("2026-12-09", { subj: "anglais", title: "Veille du DS : rédiger l'essai Th
 setM("2026-12-10", { subj: "hsi", title: "Après le DS : finir de recopier la leçon Histoire-SI « Industrial Revolution (part 1) » et mettre des écouteurs filaires dans le sac (NGRT vendredi). SVT : calculs (n°4)", where: "PDF de la leçon 05 dans le cahier de textes · fiche SVT, partie 7", xp: 10, go: ["cdt:hsi", "ex:svt:3", "fiche:svt"] });
 
 
+  for (const L of Object.values(base.EX || {})) if (Array.isArray(L)) L.forEach((e, i) => { if (e && OL.test(String(e.t || ""))) L[i] = { t: "Thèse en 3 minutes · The Red Room", q: "<p>Écris une thèse (une phrase, 3 idées) pour : How does Wells create fear in ‘The Red Room’?</p>", a: "Exemple : Wells uses ominous warnings, a sinister setting and the gradual victory of darkness over light to show that the real ghost is fear itself." }; });
   base = deepHide(base);
   const left = (JSON.stringify(base).match(/oliver/gi) || []).length;
-  if (left) { log(`Mise à jour du contenu annulée : ${left} mention(s) restante(s)`); return; }
+  if (left) { log(`Mise à jour du contenu annulée : ${left} mention(s) restante(s) dans ${where(base).slice(0, 8).join(", ")}`); return; }
   base.HIDE = ["Oliver Twist"];
   fs.mkdirSync(path.join(SITE_SRC, "data", "files"), { recursive: true });
   fs.writeFileSync(file, await sealJSON(keys.data, base));

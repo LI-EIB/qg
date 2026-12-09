@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Red Room Trials – Gothic Literature Revision</title>
+<style>
+  :root{--bg:#120c0e;--panel:#1d1417;--panel2:#271b1f;--red:#a3283a;--red2:#d0475b;--gold:#f2c36b;--ink:#efe6e2;--muted:#b9a7a3;--ok:#5fbf7a;--bad:#e0605a;}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#2a1418 0%,var(--bg) 60%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+  header{text-align:center;padding:28px 16px 8px}
+  h1{margin:0;font-size:2.1rem;letter-spacing:.5px;color:var(--gold);text-shadow:0 0 18px rgba(242,195,107,.35)}
+  .sub{color:var(--muted);font-style:italic;margin-top:6px}
+  .candles{display:flex;justify-content:center;gap:10px;margin:18px 0 4px;flex-wrap:wrap}
+  .candle{width:16px;height:46px;position:relative}
+  .candle .wax{position:absolute;bottom:0;width:16px;height:32px;background:#e9dfcf;border-radius:3px}
+  .candle .flame{position:absolute;bottom:32px;left:3px;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c9,#f2c36b 45%,#e07b2e 80%);box-shadow:0 0 14px 4px rgba(242,180,80,.55);animation:flick 1.3s infinite alternate;opacity:0;transition:opacity .4s}
+  .candle.lit .flame{opacity:1}
+  @keyframes flick{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.08,.94) rotate(2deg)}}
+  .score{text-align:center;color:var(--muted);font-size:.95rem}
+  nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px}
+  nav button{background:var(--panel2);color:var(--ink);border:1px solid #3d2a30;padding:10px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.95rem}
+  nav button.active{background:var(--red);border-color:var(--red2)}
+  main{max-width:820px;margin:0 auto;padding:0 16px 60px}
+  .card{background:var(--panel);border:1px solid #33242a;border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .hint{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+  .q{font-size:1.2rem;line-height:1.5;margin:6px 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;background:var(--panel2);color:var(--ink);border:1px solid #3d2a30;border-radius:10px;padding:12px 14px;font-family:inherit;font-size:1rem;cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--gold)}
+  .opt.ok{background:#1f3a27;border-color:var(--ok)}
+  .opt.bad{background:#3d1d1d;border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .expl{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:#241a14;border-radius:6px;line-height:1.5;display:none}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+  .btn{background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:1rem;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid #4a353b;color:var(--ink)}
+  .progress{color:var(--muted);font-size:.9rem}
+  /* flashcards */
+  .flash{perspective:1000px;height:260px;cursor:pointer;margin-bottom:8px}
+  .flash-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.5;overflow:auto}
+  .front{background:var(--panel2);border:1px solid #4a353b;font-size:1.25rem}
+  .back{background:#2b1a1e;border:1px solid var(--red);transform:rotateY(180deg);font-size:1.02rem}
+  .tag{font-size:.75rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:10px;font-family:Arial,sans-serif}
+  .deck-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .deck-pick button{background:var(--panel2);border:1px solid #3d2a30;color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .deck-pick button.active{border-color:var(--gold);color:var(--gold)}
+  /* PEEL builder */
+  .sent{background:var(--panel2);border:1px solid #3d2a30;border-radius:10px;padding:12px;margin-bottom:10px;line-height:1.5}
+  .sent .labels{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .sent .labels button{border:1px solid #4a353b;background:transparent;color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:Arial,sans-serif;font-size:.85rem}
+  .sent .labels button.sel{background:var(--red);border-color:var(--red2)}
+  .sent.ok{border-color:var(--ok)} .sent.bad{border-color:var(--bad)}
+  .final{text-align:center;padding:20px}
+  .final .big{font-size:2.4rem;color:var(--gold)}
+  input.fill{background:#0f0a0c;color:var(--gold);border:1px solid #4a353b;border-radius:6px;padding:6px 10px;font-family:inherit;font-size:1.05rem;width:170px}
+  footer{text-align:center;color:#7d6b67;font-size:.8rem;padding:20px}
+  @media (max-width:560px){h1{font-size:1.6rem}.flash{height:300px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Red Room Trials</h1>
+  <div class="sub">Gothic Literature revision · ‘The Red Room’ &amp; ‘The Tell-Tale Heart’ · PEEL essay</div>
+  <div class="candles" id="candles"></div>
+  <div class="score" id="scoreline">Answer correctly to keep the candles burning…</div>
+</header>
+<nav id="nav">
+  <button data-tab="flash" class="active">🃏 Flashcards</button>
+  <button data-tab="quiz">🕯️ Gothic Quiz</button>
+  <button data-tab="who">🎭 Who wrote it?</button>
+  <button data-tab="fill">✍️ Complete the quote</button>
+  <button data-tab="peel">🧩 PEEL builder</button>
+</nav>
+<main><div class="card" id="stage"></div></main>
+<footer>Tip: do each round until you get 10/10 candles lit. Then try writing a full PEEL paragraph without notes!</footer>
+
+<script>
+// ================= DATA =================
+const FLASH = {
+  "Gothic conventions": [
+    ["What is Gothic literature?", "A genre that creates <b>fear, suspense and unease</b>, exploring death, madness, guilt, the supernatural and the unknown."],
+    ["Name 5 Gothic conventions", "Isolated ancient setting · darkness vs. light · the supernatural (or ambiguity) · madness · omens/warnings · grotesque characters · death · isolation · unreliable narrator · guilt and secrets."],
+    ["Terror vs. horror?", "<b>Terror</b> = anticipation, suspense, what you imagine. <b>Horror</b> = the shock of seeing something awful."],
+    ["What is an unreliable narrator?", "A narrator we cannot fully trust (e.g. a madman claiming he is sane)."],
+    ["What is ambiguity?", "When something has more than one possible meaning – e.g. is it a ghost or just a draught?"],
+    ["Key idea linking both stories", "The real horror is <b>psychological</b>: Fear itself (Wells) and madness/guilt (Poe)."],
+    ["First Gothic novel?", "Horace Walpole, <i>The Castle of Otranto</i> (1764)."],
+  ],
+  "The Red Room": [
+    ["Author & date", "H. G. Wells, <b>1896</b> (Victorian era). Wells wrote science fiction and believed in reason and science."],
+    ["Setting", "<b>Lorraine Castle</b> – subterranean passage, spiral staircase, moonlit corridor, the Red Room."],
+    ["The three custodians", "The man with the withered arm · the old woman (pale eyes) · the man with the shade (crutch, coughing)."],
+    ["How many candles?", "Seven at first, then <b>seventeen</b> in total – they go out one by one."],
+    ["What haunts the room?", "No ghost – <b>Fear</b> itself: “Fear that will not have light nor sound, that will not bear with reason…”"],
+    ["“it will take a very tangible ghost to frighten me.”", "Narrator’s arrogance & scepticism → irony / pride before a fall."],
+    ["“This night of all nights!”", "The old woman · repetition + exclamation · omen / foreshadowing."],
+    ["“an ocean of dull red mystery and suggestion, sentinel shadows and watching darknesses”", "Metaphor (ocean = drowning) · red = blood/danger · personification (shadows watching)."],
+    ["“darkness closed upon me like the shutting of an eye”", "Simile · darkness becomes a living force · followed by tricolon “wrapped… sealed… crushed”."],
+    ["Main themes", "Fear itself · reason vs. superstition · light vs. darkness · youth vs. age · isolation & imagination."],
+  ],
+  "The Tell-Tale Heart": [
+    ["Author & date", "Edgar <b>Allan</b> Poe (American), <b>1843</b>. Master of psychological horror."],
+    ["What does “tell-tale” mean?", "Someone who reveals a secret – the heart “tells” the narrator’s crime."],
+    ["Why does he kill the old man?", "No real motive: “Object there was none. Passion there was none. I loved the old man.” He is obsessed with the <b>vulture eye</b>."],
+    ["How many nights does he watch?", "<b>Seven</b> nights at midnight; he kills him on the <b>eighth</b>."],
+    ["Where does he hide the body?", "Under three planks of the floor (“between the scantlings”)."],
+    ["“True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?”", "Dashes · repetition · rhetorical question · direct address → frantic, unreliable narrator."],
+    ["“One of his eyes resembled that of a vulture—a pale blue eye, with a film over it.”", "Animal imagery (vulture = death, predator) · grotesque · obsession."],
+    ["“a low, dull, quick sound, such as a watch makes when enveloped in cotton.”", "Simile · auditory imagery · heart = ticking clock (motif of time)."],
+    ["“It grew louder—louder—louder!”", "Repetition · dashes · exclamation → tension at breaking point, climax."],
+    ["Main themes", "Madness vs. sanity · guilt & conscience · obsession · time · the eye / the “I”."],
+  ],
+  "PEEL & essay": [
+    ["What does PEEL stand for?", "<b>P</b>oint · <b>E</b>vidence · <b>E</b>xplain · <b>L</b>ink"],
+    ["What is a thesis statement?", "Your main argument in 1–2 sentences, at the end of the introduction. An opinion you can prove."],
+    ["Thesis formula", "In [title], [author] uses [1], [2] and [3] to [effect], suggesting that [big idea]."],
+    ["The 5 steps of a top “Explain”", "1. Name the technique 2. Zoom in on a word (connotations) 3. Effect on the reader 4. Gothic link 5. Alternative interpretation."],
+    ["Essay structure", "Introduction (hook + context + thesis) → 3 PEEL paragraphs → conclusion (no new quotes)."],
+    ["Which tense to analyse a story?", "The <b>present</b> tense: “Wells shows…”, “the narrator says…”."],
+    ["5 verbs instead of “shows”", "suggests · conveys · evokes · emphasises · foreshadows (also: implies, reinforces, symbolises)."],
+  ],
+};
+
+const QUIZ = [
+  ["Which feature is a typical Gothic convention?", ["A sunny beach holiday","An isolated, ancient setting","A happy family dinner","A football match"],1,"Gothic stories love isolated, old places: castles, dark rooms, long corridors."],
+  ["When was ‘The Red Room’ published?", ["1764","1843","1896","1950"],2,"1896 – the Victorian era. ‘The Tell-Tale Heart’ is from 1843."],
+  ["What is the name of the castle in ‘The Red Room’?", ["Otranto Castle","Lorraine Castle","Usher Castle","Dracula’s Castle"],1,"Lorraine Castle."],
+  ["How old is the narrator of ‘The Red Room’?", ["18","28","48","80"],1,"“Eight-and-twenty years… I have lived” – he is 28, young and confident."],
+  ["Who says “This night of all nights!”?", ["The narrator","The man with the withered arm","The old woman","The man with the shade"],2,"The old woman – it is an omen that foreshadows danger."],
+  ["What finally haunts the Red Room?", ["The young Duke’s ghost","A vampire","Fear itself","The old woman"],2,"There is no ghost: the room is haunted by Fear – the story’s twist."],
+  ["In ‘The Red Room’, the candles mainly symbolise…", ["Wealth","Reason and safety","Christmas","Love"],1,"Light = reason and safety; darkness = fear and the unknown. When the candles go out, his reason collapses."],
+  ["“the shadows cower and quiver” is an example of…", ["Simile","Personification","Onomatopoeia","Rhetorical question"],1,"Shadows can’t really cower – they are given human (or animal) behaviour: personification."],
+  ["“darkness closed upon me like the shutting of an eye” is…", ["A simile","A metaphor","Alliteration","Hyperbole"],0,"It uses “like” – a simile."],
+  ["Why does the narrator of ‘The Tell-Tale Heart’ kill the old man?", ["For his money","Revenge for an insult","Because of his ‘vulture’ eye","He was ordered to"],2,"“Object there was none. Passion there was none. I loved the old man.” Only the eye – an irrational obsession."],
+  ["How many nights does the narrator watch the old man before killing him?", ["Three","Seven (he kills on the eighth)","Ten","One"],1,"Seven nights at midnight; the murder happens on the eighth night."],
+  ["Where does he hide the body?", ["In the garden","In the chimney","Under the floorboards","In a trunk"],2,"Under three planks of the floor."],
+  ["What makes the narrator confess?", ["The police find blood","He hears the heart beating","The old man’s ghost appears","A neighbour sees him"],1,"He hears (or imagines) the heart beating louder and louder – his guilt."],
+  ["The narrator of ‘The Tell-Tale Heart’ is a classic example of…", ["An omniscient narrator","An unreliable narrator","A third-person narrator","A comic narrator"],1,"He says he is sane while acting like a madman – we cannot trust him."],
+  ["“True!—nervous—very, very dreadfully nervous…” The dashes suggest…", ["A calm, logical mind","A frantic, broken mind","A happy mood","A poem"],1,"Fragmented sentences imitate a panicking, unstable mind."],
+  ["“a sound such as a watch makes” – which motif does this introduce?", ["Love","Time","Nature","Money"],1,"The heart = a ticking clock, like a countdown to the narrator’s downfall."],
+  ["What does PEEL stand for?", ["Point, Evidence, Explain, Link","Plan, Essay, End, Learn","Paragraph, Example, Effect, Language","Point, Example, Ending, Logic"],0,"Point · Evidence · Explain · Link."],
+  ["Which part of a PEEL paragraph should be the LONGEST?", ["Point","Evidence","Explain","Link"],2,"Explain: name the technique, zoom in on a word, effect on the reader, Gothic link."],
+  ["Which is the best thesis statement?", ["‘The Red Room’ is a story by Wells.","The Red Room is red.","Wells uses Gothic conventions to show that the real ghost is fear itself.","I liked this story a lot."],2,"A thesis is an arguable opinion you can prove – not a fact or a personal feeling."],
+  ["Which quote length is best in an essay?", ["Half a page","Short (3–10 words), embedded in your sentence","No quotes at all","Only the title"],1,"Short, precise quotes embedded in your sentences."],
+  ["Which tense should you use to analyse the story?", ["Past simple","Present simple","Future","Conditional"],1,"“Wells shows…”, “Poe presents…” – the present tense."],
+  ["How do you spell Poe’s full name?", ["Edgar Allen Poe","Edgar Alan Poe","Edgar Allan Poe","Edgard Allan Poe"],2,"Edgar ALLAN Poe – careful, even the test sheet says “Allen”!"],
+  ["“Ambiguity” in Gothic stories means…", ["Everything is explained clearly","Something can be read in more than one way","The story is very long","The narrator is happy"],1,"E.g. the candles: a ghost or a draught? The heart: real or imagined?"],
+  ["What should NOT appear in your conclusion?", ["Your thesis in new words","A big final idea","New quotes","A summary of your points"],2,"No new quotes or new arguments in the conclusion."],
+  ["Which word means a hint of what will happen later?", ["Flashback","Foreshadowing","Onomatopoeia","Climax"],1,"Foreshadowing – e.g. “This night of all nights!”"],
+];
+
+const WHO = [
+  ["“it will take a very tangible ghost to frighten me.”","RR"],
+  ["“Object there was none. Passion there was none. I loved the old man.”","TH"],
+  ["“This night of all nights!”","RR"],
+  ["“You fancy me mad. Madmen know nothing.”","TH"],
+  ["“my candle flared and made the shadows cower and quiver.”","RR"],
+  ["“One of his eyes resembled that of a vulture—a pale blue eye, with a film over it.”","TH"],
+  ["“There is, to my mind, something inhuman in senility, something crouching and atavistic”","RR"],
+  ["“I was never kinder to the old man than during the whole week before I killed him.”","TH"],
+  ["“The flames vanished as if the wick had been suddenly nipped between a finger and thumb”","RR"],
+  ["“Death, in approaching him, had stalked with his black shadow before him”","TH"],
+  ["“Eight-and-twenty years,” said I, “I have lived, and never a ghost have I seen as yet.”","RR"],
+  ["“It grew louder—louder—louder!”","TH"],
+  ["“an ocean of dull red mystery and suggestion, sentinel shadows and watching darknesses”","RR"],
+  ["“His room was as black as pitch with the thick darkness”","TH"],
+  ["“Fear itself is in that room. Black Fear....”","RR"],
+  ["“I admit the deed!—tear up the planks!”","TH"],
+];
+
+const FILL = [
+  ["“it will take a very ______ ghost to frighten me.”","tangible","‘The Red Room’ – the narrator’s arrogance."],
+  ["“This night of all ______!”","nights","The old woman’s omen."],
+  ["“my candle flared and made the shadows ______ and quiver.”","cower","Personification."],
+  ["“darkness closed upon me like the shutting of an ______”","eye","Simile."],
+  ["“an ______ of dull red mystery and suggestion”","ocean","Metaphor – he could drown in the darkness."],
+  ["“Fear that will not have light nor sound, that will not bear with ______”","reason","Fear is stronger than reason."],
+  ["“One of his eyes resembled that of a ______”","vulture","Animal imagery – death, predator."],
+  ["“You fancy me mad. ______ know nothing.”","Madmen","Direct address and irony."],
+  ["“a low, dull, quick sound, such as a ______ makes when enveloped in cotton.”","watch","Simile – motif of time."],
+  ["“it is the beating of his hideous ______!”","heart","The climax – guilt makes him confess."],
+];
+
+const PEEL = [
+  {story:"‘The Red Room’", parts:[
+    ["P","Wells uses the Gothic motif of light against darkness to show the narrator slowly losing his battle against fear."],
+    ["E","When the candles start to go out, he says that “The flames vanished as if the wick had been suddenly nipped between a finger and thumb”."],
+    ["X","The simile suggests an invisible hand, which creates ambiguity: is it a ghost or a natural cause? Since candles symbolise reason, each flame that vanishes represents his rationality disappearing."],
+    ["L","Therefore, Wells suggests that fear can overpower even the most rational mind."]]},
+  {story:"‘The Tell-Tale Heart’", parts:[
+    ["P","Poe presents the narrator as an unreliable narrator whose madness is revealed by the way he speaks."],
+    ["E","He begins: “True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?”"],
+    ["X","The dashes break the sentence into fragments, imitating a panicking mind, while the rhetorical question shows he is defensive. Ironically, by insisting he is sane, he makes us suspect that he is mad."],
+    ["L","As a result, Poe makes the reader uneasy from the very first line, trapped inside the voice of a man we cannot trust."]]},
+  {story:"‘The Tell-Tale Heart’", parts:[
+    ["P","Poe uses the sound of the heart to show the narrator’s guilt destroying him."],
+    ["E","As the police sit calmly, the sound grows: “It grew louder—louder—louder!”"],
+    ["X","The repetition and dashes make the reader feel his panic rising towards the climax. The heart cannot really beat, so it may be a hallucination created by his guilty conscience."],
+    ["L","Ultimately, the “tell-tale” heart reveals his secret: his own guilt defeats him, not the police."]]},
+];
+const LBL = {P:"Point",E:"Evidence",X:"Explain",L:"Link"};
+
+// ================= CANDLES =================
+const N_C = 10; let lit = 0;
+const candlesEl = document.getElementById('candles');
+for (let i=0;i<N_C;i++){ const d=document.createElement('div'); d.className='candle'; d.innerHTML='<div class="flame"></div><div class="wax"></div>'; candlesEl.appendChild(d); }
+function setCandles(n,total){ lit=n; [...candlesEl.children].forEach((c,i)=>c.classList.toggle('lit', i < Math.round(n/Math.max(total,1)*N_C))); }
+function setScore(t){ document.getElementById('scoreline').textContent=t; }
+
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const stage = document.getElementById('stage');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+// ================= FLASHCARDS =================
+function flash(deckName){
+  deckName = deckName || Object.keys(FLASH)[0];
+  let cards = shuffle(FLASH[deckName]), i = 0, known = 0;
+  setCandles(0,1); setScore('Flashcards: click the card to flip it.');
+  function draw(){
+    if (i >= cards.length){ stage.innerHTML = `<div class="final"><div class="big">${known}/${cards.length}</div><p>cards you knew in “${deckName}”.</p><button class="btn" id="again">Shuffle again</button></div>`; document.getElementById('again').onclick=()=>flash(deckName); setCandles(known,cards.length); return; }
+    const [f,b] = cards[i];
+    stage.innerHTML = `<div class="deck-pick">${Object.keys(FLASH).map(k=>`<button class="${k===deckName?'active':''}" data-d="${k}">${k}</button>`).join('')}</div>
+      <div class="flash" id="fc"><div class="flash-inner"><div class="face front"><div class="tag">${deckName}</div>${f}</div><div class="face back"><div class="tag">Answer</div>${b}</div></div></div>
+      <div class="row"><span class="progress">Card ${i+1} / ${cards.length}</span><span><button class="btn ghost" id="no">😕 Not yet</button> <button class="btn" id="yes">✅ I knew it</button></span></div>`;
+    document.getElementById('fc').onclick = e => e.currentTarget.classList.toggle('flipped');
+    stage.querySelectorAll('.deck-pick button').forEach(btn=>btn.onclick=()=>flash(btn.dataset.d));
+    document.getElementById('yes').onclick = ()=>{ known++; i++; setCandles(known,cards.length); draw(); };
+    document.getElementById('no').onclick = ()=>{ cards.push(cards[i]); i++; draw(); };
+  }
+  draw();
+}
+
+// ================= MCQ =================
+function quiz(){
+  const qs = shuffle(QUIZ).slice(0,10); let i=0, score=0;
+  setCandles(0,10); setScore('Gothic Quiz: 10 questions – light all the candles!');
+  function draw(){
+    if (i>=qs.length) return end(score, qs.length, quiz);
+    const [q,opts,ans,ex] = qs[i];
+    const order = shuffle(opts.map((o,k)=>k));
+    stage.innerHTML = `<p class="hint">Question ${i+1} / ${qs.length}</p><div class="q">${q}</div><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${esc(opts[k])}</button>`).join('')}</div><div class="expl" id="ex"></div><div class="row"><span class="progress">Score: ${score}</span><button class="btn" id="next" style="display:none">Next →</button></div>`;
+    stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k; stage.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.k===ans) x.classList.add('ok');});
+      if(k===ans){score++; setCandles(score,qs.length);} else b.classList.add('bad');
+      const e=document.getElementById('ex'); e.style.display='block'; e.innerHTML=(k===ans?'<b>Correct!</b> ':'<b>Not quite.</b> ')+ex;
+      document.getElementById('next').style.display='inline-block';
+    });
+    document.getElementById('next').onclick=()=>{i++;draw();};
+  }
+  draw();
+}
+
+// ================= WHO WROTE IT =================
+function who(){
+  const qs = shuffle(WHO).slice(0,10); let i=0, score=0;
+  setCandles(0,10); setScore('Who wrote it? Wells or Poe?');
+  function draw(){
+    if (i>=qs.length) return end(score, qs.length, who);
+    const [q,a]=qs[i];
+    stage.innerHTML = `<p class="hint">Quote ${i+1} / ${qs.length} – which story is it from?</p><div class="q"><i>${q}</i></div>
+      <div class="opts"><button class="opt" data-a="RR">🏰 ‘The Red Room’ – H. G. Wells</button><button class="opt" data-a="TH">🫀 ‘The Tell-Tale Heart’ – Edgar Allan Poe</button></div>
+      <div class="expl" id="ex"></div><div class="row"><span class="progress">Score: ${score}</span><button class="btn" id="next" style="display:none">Next →</button></div>`;
+    stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      stage.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(x.dataset.a===a) x.classList.add('ok');});
+      if(b.dataset.a===a){score++; setCandles(score,qs.length);} else b.classList.add('bad');
+      const e=document.getElementById('ex'); e.style.display='block';
+      e.innerHTML = b.dataset.a===a ? '<b>Correct!</b> Now say the technique out loud.' : '<b>Not quite.</b> It is from '+(a==='RR'?'‘The Red Room’.':'‘The Tell-Tale Heart’.');
+      document.getElementById('next').style.display='inline-block';
+    });
+    document.getElementById('next').onclick=()=>{i++;draw();};
+  }
+  draw();
+}
+
+// ================= FILL =================
+function fill(){
+  const qs = shuffle(FILL); let i=0, score=0;
+  setCandles(0,qs.length); setScore('Complete the quote: type the missing word.');
+  function draw(){
+    if (i>=qs.length) return end(score, qs.length, fill);
+    const [q,a,ex]=qs[i];
+    stage.innerHTML = `<p class="hint">Quote ${i+1} / ${qs.length}</p><div class="q">${q.replace('______','<input class="fill" id="inp" autocomplete="off" placeholder="?">')}</div>
+      <div class="expl" id="ex"></div><div class="row"><span class="progress">Score: ${score}</span><span><button class="btn" id="check">Check</button> <button class="btn" id="next" style="display:none">Next →</button></span></div>`;
+    const inp=document.getElementById('inp'); inp.focus();
+    const check=()=>{
+      if (inp.disabled) return;
+      const ok = inp.value.trim().toLowerCase()===a.toLowerCase(); inp.disabled=true;
+      if(ok){score++; setCandles(score,qs.length);}
+      inp.style.borderColor = ok? 'var(--ok)':'var(--bad)';
+      const e=document.getElementById('ex'); e.style.display='block';
+      e.innerHTML=(ok?'<b>Correct!</b> ':`<b>The answer is “${a}”.</b> `)+ex;
+      document.getElementById('check').style.display='none'; document.getElementById('next').style.display='inline-block';
+    };
+    document.getElementById('check').onclick=check;
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ inp.disabled? (i++,draw()) : check(); }});
+    document.getElementById('next').onclick=()=>{i++;draw();};
+  }
+  draw();
+}
+
+// ================= PEEL BUILDER =================
+function peel(idx){
+  idx = idx ?? Math.floor(Math.random()*PEEL.length);
+  const p = PEEL[idx]; const items = shuffle(p.parts.map((x,k)=>({lab:x[0],txt:x[1],k}))); const choice = {};
+  setCandles(0,4); setScore('PEEL builder: label each sentence P, E, E or L.');
+  stage.innerHTML = `<p class="hint">These 4 sentences make one PEEL paragraph on ${p.story}, but they are mixed up. Give each one its label, then check.</p>
+    ${items.map((it,n)=>`<div class="sent" id="s${n}">${esc(it.txt)}<div class="labels">${Object.keys(LBL).map(l=>`<button data-n="${n}" data-l="${l}">${LBL[l]}</button>`).join('')}</div></div>`).join('')}
+    <div class="expl" id="ex"></div>
+    <div class="row"><button class="btn ghost" id="other">Another paragraph</button><button class="btn" id="check">Check my PEEL</button></div>`;
+  stage.querySelectorAll('.labels button').forEach(b=>b.onclick=()=>{ const n=b.dataset.n; choice[n]=b.dataset.l; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b)); });
+  document.getElementById('other').onclick=()=>peel((idx+1)%PEEL.length);
+  document.getElementById('check').onclick=()=>{
+    let ok=0; items.forEach((it,n)=>{ const good=choice[n]===it.lab; if(good) ok++; const el=document.getElementById('s'+n); el.classList.remove('ok','bad'); el.classList.add(good?'ok':'bad'); });
+    setCandles(ok,4);
+    const e=document.getElementById('ex'); e.style.display='block';
+    e.innerHTML = ok===4 ? '<b>Perfect PEEL!</b> Notice how the Explain is the longest part: technique + key word + effect + Gothic link.' :
+      `<b>${ok}/4.</b> Clues: the <b>Point</b> is a general idea with no quote; the <b>Evidence</b> contains the quote; the <b>Explain</b> names a technique and its effect; the <b>Link</b> starts with “Therefore / As a result / Ultimately”.`;
+  };
+}
+
+// ================= END SCREEN =================
+function end(score,total,again){
+  setCandles(score,total);
+  const msg = score===total ? 'All candles burning – the darkness cannot touch you!' : score>=total*0.7 ? 'Very good! One more round to light every candle.' : 'The darkness is winning… try again, you will improve fast!';
+  setScore(`Final score: ${score}/${total}`);
+  stage.innerHTML = `<div class="final"><div class="big">${score} / ${total}</div><p>${msg}</p><button class="btn" id="again">Play again</button></div>`;
+  document.getElementById('again').onclick=()=>again();
+}
+
+// ================= NAV =================
+const TABS = {flash, quiz, who, fill, peel};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));
+  TABS[b.dataset.tab]();
+});
+flash();
+</script>
+</body>
+</html>

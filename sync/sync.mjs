@@ -42,6 +42,10 @@ async function saveState() {
   if (env.QG_SAVE_CMD) { try { execSync(env.QG_SAVE_CMD, { stdio: "inherit" }); } catch (e) { log("⚠ sauvegarde de l'état impossible : " + e.message); } }
 }
 
+// ---------- mise à jour ponctuelle du contenu (déposée avec qg-app.zip) ----------
+try { await (await import("./lib/migrate.mjs")).run({ keys, ROOT, SITE_SRC, log }); }
+catch (e) { log("⚠ mise à jour du contenu non appliquée : " + String((e && e.message) || e).slice(0, 120)); }
+
 // ---------- base du QG (fiches, missions, boss préparés à la main) ----------
 const base = await unsealJSON(keys.data, fs.readFileSync(path.join(SITE_SRC, "data", "base.enc")));
 const NAME = base.NAME || "L'élève";
@@ -141,6 +145,12 @@ if (raw) {
   content = { ...r.content, updatedAt: NOW.toISOString() }; events = r.events;
   state.lastContent = content;
 } else content = state.lastContent || { v: 2 };
+{ // éléments masqués à la demande (base.HIDE), même s'ils sont encore sur Pronote
+  const H = (base.HIDE || []).map((h) => String(h).toLowerCase());
+  const hit = (x) => { const j = JSON.stringify(x).toLowerCase(); return H.some((h) => j.includes(h)); };
+  const clean = (o, d) => { if (!H.length || !o || typeof o !== "object" || d > 2) return; for (const k of Object.keys(o)) { if (Array.isArray(o[k])) o[k] = o[k].filter((x) => !hit(x)); else clean(o[k], d + 1); } };
+  clean(content, 0);
+}
 const fileNames = {};
 for (const f of Object.values(state.files)) fileNames[f.n] = f.k;
 content = {

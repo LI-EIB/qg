@@ -39,7 +39,7 @@ const xp=()=>MISSIONS.reduce((t,m)=>t+(state.done[m.date]?m.xp:0),0)+quizRubis()
 const LEVELS=[150,300,450,600];
 
 /* ============ LIENS ============ */
-const KIND={pdf:"PDF",mp3:"AUDIO",m4a:"AUDIO",wav:"AUDIO",docx:"WORD",doc:"WORD",odt:"WORD",pptx:"PPT",xlsx:"EXCEL",png:"IMAGE",jpg:"IMAGE",jpeg:"IMAGE"};
+const KIND={html:"QUIZ",pdf:"PDF",mp3:"AUDIO",m4a:"AUDIO",wav:"AUDIO",docx:"WORD",doc:"WORD",odt:"WORD",pptx:"PPT",xlsx:"EXCEL",png:"IMAGE",jpg:"IMAGE",jpeg:"IMAGE"};
 function lk(spec){
   const [main,label]=String(spec).split("|"); const p=main.split(":"); const t=p[0];
   if(t==="doc"){const d=DOCS[p[1]]; if(!d) return ""; const ext=d.e||d.f.split(".").pop();
@@ -203,7 +203,7 @@ async function getPdfLib(){
   if(!window.pdfjsLib) await loadScript("lib/pdf.min.js");
   pdfLib=window.pdfjsLib; pdfLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js"; return pdfLib;
 }
-const MIME={pdf:"application/pdf",mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",txt:"text/plain"};
+const MIME={html:"text/html",pdf:"application/pdf",mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",txt:"text/plain"};
 /* Ouvre un document : id de la bibliothèque (DOCS) ou clé de fichier Pronote */
 function docMeta(id){const d=DOCS[id]; if(!d) return null; return {fk:d.fk,n:d.n,s:d.s,d:d.d,e:(d.e||(LATEST&&d.fk&&LATEST.files[d.fk]&&LATEST.files[d.fk].e)||d.f.split(".").pop()),o:d.o};}
 function fileMeta(k){const f=LATEST&&LATEST.files&&LATEST.files[k]; if(!f) return {fk:k,n:"Document",s:"autre",d:"",e:"pdf"};
@@ -228,6 +228,7 @@ async function openViewer(m){
   const sv=v.querySelector("[data-vsave]"); sv.hidden=false; sv.dataset.vsave=vBlobUrl; sv.dataset.name=safeName(m);
   if(/^(mp3|m4a|wav|ogg|aac)$/.test(ext)){body.innerHTML=`<div class="card"><p style="margin:0 0 10px"><b>${esc(m.n)}</b></p><audio controls preload="metadata" src="${vBlobUrl}" style="width:100%"></audio><p class="muted" style="margin:10px 0 0;font-size:13.5px">Écoute en suivant le texte du même numéro.</p></div>`;return;}
   if(/^(png|jpe?g|gif|webp)$/.test(ext)){body.innerHTML=`<img src="${vBlobUrl}" alt="${esc(m.n)}" style="max-width:min(100%,920px);display:block;margin:0 auto;border-radius:8px">`;return;}
+  if(ext==="html"){body.innerHTML=`<iframe class="vframe" src="${vBlobUrl}" title="${esc(m.n)}" style="width:100%;max-width:920px;min-height:75vh;border:0;border-radius:8px"></iframe>`;return;}
   if(ext!=="pdf"){body.innerHTML=`<div class="card"><p style="margin:0 0 10px">Ce document (${esc(ext.toUpperCase())}) s'ouvre avec ton ordinateur.</p><a class="btn" href="${vBlobUrl}" download="${esc(safeName(m))}">Télécharger « ${esc(safeName(m))} »</a></div>`;return;}
   try{
     const lib=await getPdfLib();
